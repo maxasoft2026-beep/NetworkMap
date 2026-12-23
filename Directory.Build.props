@@ -1,0 +1,15 @@
+<Project>
+  <!-- One version for all parts; the quiet update compares it with maxasoft.app/versions.json. -->
+  <PropertyGroup>
+    <Version>0.5.0</Version>
+    <Product>Мрежова карта</Product>
+    <Company>MaxaSoft</Company>
+  </PropertyGroup>
+  <!-- Release builds that are distributed: no debug info and no local paths (user name, folders) inside the binaries. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <PathMap>$(MSBuildThisFileDirectory)=/src/</PathMap>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+</Project>

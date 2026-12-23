@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MrezhovaKarta.App/MrezhovaKarta.App.csproj" />
+    <Project Path="src/MrezhovaKarta.Core/MrezhovaKarta.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MrezhovaKarta.Tests/MrezhovaKarta.Tests.csproj" />
+  </Folder>
+</Solution>

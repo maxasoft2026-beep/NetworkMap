@@ -1,0 +1,436 @@
+﻿<Window x:Class="MrezhovaKarta.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource AppTitle}" Height="760" Width="1280" MinWidth="900" MinHeight="560"
+        Style="{StaticResource AppWindow}" Icon="Assets/app.ico" WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolVis" />
+    </Window.Resources>
+    <DockPanel>
+        <!-- Header -->
+        <Border DockPanel.Dock="Top" Background="White" BorderBrush="{StaticResource Border}" BorderThickness="0,0,0,1" Padding="14,8">
+            <DockPanel LastChildFill="False">
+                <Image Source="Assets/icon256.png" Width="26" Height="26" Margin="0,0,10,0" />
+                <TextBlock Text="{DynamicResource AppTitle}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <TextBlock Text="{DynamicResource Profile}" VerticalAlignment="Center" Margin="24,0,6,0" Style="{StaticResource MutedText}" />
+                <ComboBox x:Name="ProfileBox" Width="170" VerticalAlignment="Center" DisplayMemberPath="Name" SelectionChanged="Profile_Changed" />
+                <TextBlock x:Name="AdapterText" VerticalAlignment="Center" Margin="16,0,0,0" Style="{StaticResource MutedText}" />
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <ProgressBar x:Name="ScanProgress" Width="120" Height="8" Margin="0,0,10,0" Visibility="Collapsed" Maximum="1" />
+                    <TextBlock x:Name="StatusText" VerticalAlignment="Center" Margin="0,0,12,0" Style="{StaticResource MutedText}" />
+                    <Button x:Name="ScanButton" Content="{DynamicResource ScanNow}" Style="{StaticResource PrimaryButton}" Click="ScanNow_Click" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <TabControl x:Name="Tabs" Margin="8" Background="Transparent" BorderThickness="0">
+            <!-- ============ DASHBOARD ============ -->
+            <TabItem Header="{DynamicResource TabDashboard}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,6,0,0">
+                        <UniformGrid Columns="4">
+                            <Border Style="{StaticResource CardBorder}">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource StatOnline}" Style="{StaticResource MutedText}" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock x:Name="StatOnline" Style="{StaticResource BigNumber}" Foreground="{StaticResource Ok}" />
+                                        <TextBlock Text=" / " Style="{StaticResource BigNumber}" Foreground="{StaticResource Muted}" />
+                                        <TextBlock x:Name="StatTotal" Style="{StaticResource BigNumber}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource CardBorder}">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource StatNewToday}" Style="{StaticResource MutedText}" />
+                                    <TextBlock x:Name="StatNew" Style="{StaticResource BigNumber}" Foreground="{StaticResource Accent}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource CardBorder}">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource StatGone}" Style="{StaticResource MutedText}" />
+                                    <TextBlock x:Name="StatGone" Style="{StaticResource BigNumber}" Foreground="{StaticResource Bad}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource CardBorder}">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource StatWifi}" Style="{StaticResource MutedText}" />
+                                    <TextBlock x:Name="StatWifi" Style="{StaticResource BigNumber}" Foreground="{StaticResource WifiBrush}" />
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <Border Style="{StaticResource CardBorder}">
+                                    <StackPanel>
+                                        <TextBlock Text="{DynamicResource Warnings}" Style="{StaticResource H2}" />
+                                        <TextBlock x:Name="NoWarningsText" Text="{DynamicResource NoWarnings}" Style="{StaticResource MutedText}" />
+                                        <ItemsControl x:Name="WarningsList">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <DockPanel Margin="0,2">
+                                                        <TextBlock DockPanel.Dock="Left" Text="⚠" Margin="0,0,6,0">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Foreground" Value="{StaticResource Warn}" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Severe}" Value="True">
+                                                                            <Setter Property="Foreground" Value="{StaticResource Bad}" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                                                    </DockPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource CardBorder}">
+                                    <StackPanel>
+                                        <TextBlock Text="{DynamicResource Routers}" Style="{StaticResource H2}" />
+                                        <ItemsControl x:Name="RoutersList">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <DockPanel Margin="0,3">
+                                                        <Ellipse DockPanel.Dock="Left" Width="9" Height="9" Margin="0,0,8,0" VerticalAlignment="Center">
+                                                            <Ellipse.Style>
+                                                                <Style TargetType="Ellipse">
+                                                                    <Setter Property="Fill" Value="{StaticResource Bad}" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Ok}" Value="True">
+                                                                            <Setter Property="Fill" Value="{StaticResource Ok}" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Ellipse.Style>
+                                                        </Ellipse>
+                                                        <TextBlock DockPanel.Dock="Left" FontWeight="SemiBold" Text="{Binding Name}" />
+                                                        <TextBlock DockPanel.Dock="Left" Text="{Binding Host, StringFormat=' · {0}'}" Style="{StaticResource MutedText}" />
+                                                        <TextBlock DockPanel.Dock="Left" Text="{Binding Kind, StringFormat=' · {0}'}" Style="{StaticResource MutedText}" />
+                                                        <TextBlock Text="{Binding State}" Margin="10,0,0,0" TextWrapping="Wrap" Style="{StaticResource MutedText}" />
+                                                    </DockPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            <Border Grid.Column="1" Style="{StaticResource CardBorder}" VerticalAlignment="Top">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource RecentEvents}" Style="{StaticResource H2}" />
+                                    <ItemsControl x:Name="EventsList">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <DockPanel Margin="0,1">
+                                                    <TextBlock DockPanel.Dock="Left" Text="{Binding Time}" Width="92" Style="{StaticResource MutedText}" />
+                                                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                                                </DockPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                        <!-- small, never a pop-up; can be hidden forever (spec 14.1) -->
+                        <Border x:Name="DonateRow" Style="{StaticResource CardBorder}">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="{DynamicResource DonateHide}" Click="DonateHide_Click" Margin="8,0,0,0" />
+                                <StackPanel x:Name="DonateButtons" DockPanel.Dock="Right" Orientation="Horizontal" />
+                                <TextBlock VerticalAlignment="Center" TextWrapping="Wrap">
+                                    <Run Text="❤ " Foreground="#D8344F" /><Run Text="{DynamicResource DonateTitle}" FontWeight="SemiBold" />
+                                    <Run Text=" — " /><Run Text="{DynamicResource DonateText}" />
+                                </TextBlock>
+                            </DockPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ============ HOW IT'S CONNECTED (stage 4) ============ -->
+            <TabItem Header="{DynamicResource TabConnected}">
+                <ContentControl x:Name="ConnectedHost" />
+            </TabItem>
+            <TabItem Header="{DynamicResource TabFullTree}">
+                <ContentControl x:Name="FullHost" />
+            </TabItem>
+
+            <!-- ============ ALL DEVICES ============ -->
+            <TabItem Header="{DynamicResource TabDevices}">
+                <DockPanel Margin="0,6,0,0">
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                        <Grid Width="260">
+                            <TextBox x:Name="SearchBox" TextChanged="Filter_Changed" />
+                            <TextBlock Text="{DynamicResource Search}" IsHitTestVisible="False" Margin="7,3,0,0" Foreground="#99A">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value="">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center">
+                            <RadioButton x:Name="FAll" Content="{DynamicResource FilterAll}" IsChecked="True" Margin="0,0,12,0" Checked="Filter_Changed" />
+                            <RadioButton x:Name="FOnline" Content="{DynamicResource FilterOnline}" Margin="0,0,12,0" Checked="Filter_Changed" />
+                            <RadioButton x:Name="FOffline" Content="{DynamicResource FilterOffline}" Margin="0,0,12,0" Checked="Filter_Changed" />
+                            <RadioButton x:Name="FNew" Content="{DynamicResource FilterNew}" Margin="0,0,12,0" Checked="Filter_Changed" />
+                            <RadioButton x:Name="FKey" Content="{DynamicResource FilterKey}" Margin="0,0,12,0" Checked="Filter_Changed" />
+                        </StackPanel>
+                        <TextBlock x:Name="CountText" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource MutedText}" />
+                    </DockPanel>
+                    <DataGrid x:Name="DevicesGrid" MouseDoubleClick="DevicesGrid_DoubleClick" EnableRowVirtualization="True">
+                        <DataGrid.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="{DynamicResource MenuRename}" Click="RenameDevice_Click" />
+                                <MenuItem Header="{DynamicResource MenuOpenCard}" Click="OpenCard_Click" />
+                            </ContextMenu>
+                        </DataGrid.ContextMenu>
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="{DynamicResource ColStatus}" SortMemberPath="Online" Width="62">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,0,0">
+                                            <Ellipse Width="10" Height="10">
+                                                <Ellipse.Style>
+                                                    <Style TargetType="Ellipse">
+                                                        <Setter Property="Fill" Value="{StaticResource Bad}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Online}" Value="True">
+                                                                <Setter Property="Fill" Value="{StaticResource Ok}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Ellipse.Style>
+                                            </Ellipse>
+                                            <TextBlock Text="★" Margin="5,0,0,0" Foreground="{StaticResource Warn}"
+                                                       Visibility="{Binding IsKey, Converter={StaticResource BoolVis}}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="{DynamicResource ColName}" SortMemberPath="Name" Width="2*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding NameGuess}" Value="True">
+                                                                <Setter Property="FontWeight" Value="Normal" />
+                                                                <Setter Property="FontStyle" Value="Italic" />
+                                                                <Setter Property="Foreground" Value="{StaticResource Muted}" />
+                                                                <Setter Property="ToolTip" Value="{DynamicResource NameGuessTip}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <Border Style="{StaticResource Badge}" Background="{StaticResource Accent}"
+                                                    Visibility="{Binding IsNew, Converter={StaticResource BoolVis}}">
+                                                <TextBlock Text="{DynamicResource NewBadge}" Foreground="White" FontSize="10" FontWeight="Bold" />
+                                            </Border>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="{DynamicResource ColIp}" Binding="{Binding Ip}" SortMemberPath="IpSort" Width="105" />
+                            <DataGridTextColumn Header="{DynamicResource ColMac}" Binding="{Binding Mac}" Width="150" FontFamily="Consolas" />
+                            <DataGridTextColumn Header="{DynamicResource ColVendor}" Binding="{Binding Vendor}" Width="1.3*" />
+                            <DataGridTemplateColumn Header="{DynamicResource ColLink}" SortMemberPath="LinkText" Width="80">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource Badge}" Background="{Binding LinkBrush}" HorizontalAlignment="Left">
+                                            <TextBlock Text="{Binding LinkText}" Foreground="White" FontSize="11" />
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="{DynamicResource ColAp}" Binding="{Binding Ap}" Width="1.5*" />
+                            <DataGridTextColumn Header="{DynamicResource ColSsid}" Binding="{Binding Ssid}" Width="100" />
+                            <DataGridTemplateColumn Header="{DynamicResource ColSignal}" SortMemberPath="Signal" Width="140">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding SignalText}" Foreground="{Binding SignalBrush}" VerticalAlignment="Center" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="{DynamicResource ColSince}" Binding="{Binding SinceText}" SortMemberPath="Since" Width="90" />
+                            <DataGridTextColumn Header="{DynamicResource ColOutages}" Binding="{Binding Outages}" Width="80" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+
+            <!-- ============ SETTINGS ============ -->
+            <TabItem Header="{DynamicResource TabSettings}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Grid Margin="0,6,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <Border Style="{StaticResource CardBorder}">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource SetGeneral}" Style="{StaticResource H2}" />
+                                    <TextBlock Text="{DynamicResource SetAdapter}" />
+                                    <ComboBox x:Name="AdapterBox" Margin="0,2,0,8" />
+                                    <TextBlock Text="{DynamicResource SetInterval}" />
+                                    <TextBox x:Name="IntervalBox" Width="100" HorizontalAlignment="Left" Margin="0,2,0,8" />
+                                    <TextBlock Text="{DynamicResource SetDns}" />
+                                    <TextBox x:Name="DnsBox" Width="200" HorizontalAlignment="Left" Margin="0,2,0,8" />
+                                    <TextBlock Text="{DynamicResource SetSubnets}" />
+                                    <TextBox x:Name="SubnetsBox" Margin="0,2,0,8" />
+                                    <TextBlock Text="{DynamicResource SetNameRules}" />
+                                    <TextBox x:Name="NameRulesBox" Margin="0,2,0,8" Height="70" AcceptsReturn="True" FontFamily="Consolas"
+                                             VerticalScrollBarVisibility="Auto" />
+                                    <TextBlock Text="{DynamicResource SetLanguage}" />
+                                    <ComboBox x:Name="LanguageBox" Width="200" HorizontalAlignment="Left" Margin="0,2,0,8" />
+                                    <CheckBox x:Name="AutostartBox" Content="{DynamicResource SetAutostart}" Margin="0,4,0,4" />
+                                    <CheckBox x:Name="DonateShowBox" Content="{DynamicResource DonateShow}" Margin="0,0,0,4" />
+                                    <CheckBox x:Name="AutoUpdateBox" Content="{DynamicResource SetAutoUpdate}" ToolTip="{DynamicResource SetAutoUpdateTip}" Margin="0,0,0,4" />
+                                    <TextBlock Text="{DynamicResource SetAutoUpdateTip}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="20,0,0,6" />
+                                    <DockPanel Margin="0,0,0,10">
+                                        <Button x:Name="UpdateButton" Content="{DynamicResource UpdCheck}" Click="UpdateCheck_Click" />
+                                        <TextBlock x:Name="UpdateText" VerticalAlignment="Center" TextWrapping="Wrap" Style="{StaticResource MutedText}" Margin="8,0,0,0" />
+                                    </DockPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="{DynamicResource Save}" Style="{StaticResource PrimaryButton}" Click="SaveSettings_Click" />
+                                        <TextBlock x:Name="SavedText" VerticalAlignment="Center" Style="{StaticResource MutedText}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource CardBorder}">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource NotifyTitle}" Style="{StaticResource H2}" />
+                                    <CheckBox x:Name="NNew" Content="{DynamicResource NotifyNew}" Margin="0,1" />
+                                    <CheckBox x:Name="NOff" Content="{DynamicResource NotifyOffline}" Margin="0,1" />
+                                    <CheckBox x:Name="NAp" Content="{DynamicResource NotifyAp}" Margin="0,1" />
+                                    <CheckBox x:Name="NWeak" Content="{DynamicResource NotifyWeak}" Margin="0,1" />
+                                    <CheckBox x:Name="NInfo" Content="{DynamicResource NotifyInfo}" Margin="0,1,0,6" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                        <TextBlock Text="{DynamicResource NotifyOfflineMin}" VerticalAlignment="Center" />
+                                        <TextBox x:Name="NOffMin" Width="40" Margin="4,0,12,0" />
+                                        <TextBlock Text="{DynamicResource NotifyBadMin}" VerticalAlignment="Center" />
+                                        <TextBox x:Name="NBadMin" Width="40" Margin="4,0,0,0" />
+                                    </StackPanel>
+                                    <TextBlock Text="{DynamicResource NotifyTelegram}" />
+                                    <Grid Margin="0,2,0,6">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="140" /></Grid.ColumnDefinitions>
+                                        <PasswordBox x:Name="NTgToken" Margin="0,0,6,0" ToolTip="{DynamicResource NotifyTgTokenTip}" />
+                                        <TextBox x:Name="NTgChat" Grid.Column="1" ToolTip="chat id" />
+                                    </Grid>
+                                    <TextBlock Text="{DynamicResource NotifyMail}" />
+                                    <Grid Margin="0,2,0,6">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="60" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions><RowDefinition /><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
+                                        <TextBox x:Name="NSmtpHost" Margin="0,0,6,4" ToolTip="SMTP" />
+                                        <TextBox x:Name="NSmtpPort" Grid.Column="1" Margin="0,0,6,4" />
+                                        <CheckBox x:Name="NSmtpSsl" Grid.Column="2" Content="SSL" VerticalAlignment="Center" />
+                                        <TextBox x:Name="NSmtpUser" Grid.Row="1" Margin="0,0,6,4" ToolTip="{DynamicResource RouterUser}" />
+                                        <PasswordBox x:Name="NSmtpPass" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,0,0,4" />
+                                        <TextBox x:Name="NMailTo" Grid.Row="2" Grid.ColumnSpan="3" ToolTip="{DynamicResource NotifyMailTo}" />
+                                    </Grid>
+                                    <TextBlock Text="{DynamicResource NotifyWebhook}" />
+                                    <TextBox x:Name="NWebhook" Margin="0,2,0,8" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="{DynamicResource Save}" Style="{StaticResource PrimaryButton}" Click="NotifySave_Click" />
+                                        <Button Content="{DynamicResource NotifyTest}" Click="NotifyTest_Click" />
+                                    </StackPanel>
+                                    <TextBlock x:Name="NResult" TextWrapping="Wrap" Margin="0,6,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource CardBorder}">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource Restarts}" Style="{StaticResource H2}" />
+                                    <ListBox x:Name="RestartsList" Height="80" Margin="0,0,0,6" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="IP" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                        <TextBox x:Name="RsIp" Width="110" />
+                                        <TextBox x:Name="RsFrom" Width="50" Margin="6,0,0,0" Text="02:00" />
+                                        <TextBlock Text="–" VerticalAlignment="Center" Margin="3,0" />
+                                        <TextBox x:Name="RsTo" Width="50" Text="05:00" />
+                                        <TextBlock Text="≤" VerticalAlignment="Center" Margin="6,0,3,0" />
+                                        <TextBox x:Name="RsMax" Width="36" Text="10" />
+                                        <TextBlock Text="{DynamicResource CardExpectedMin}" VerticalAlignment="Center" Margin="3,0,8,0" />
+                                        <Button Content="{DynamicResource Add}" Click="AddRestart_Click" MinWidth="60" />
+                                        <Button Content="{DynamicResource Delete}" Click="DeleteRestart_Click" MinWidth="60" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <Border Style="{StaticResource CardBorder}">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource Routers}" Style="{StaticResource H2}" />
+                                    <ListBox x:Name="RoutersSettingsList" Height="150" Margin="0,0,0,6" MouseDoubleClick="EditRouter_Click" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="{DynamicResource Add}" Click="AddRouter_Click" />
+                                        <Button Content="{DynamicResource Edit}" Click="EditRouter_Click" />
+                                        <Button Content="{DynamicResource Delete}" Click="DeleteRouter_Click" />
+                                        <Button Content="{DynamicResource WipePasswords}" Click="WipePasswords_Click" Margin="16,0,0,0" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource CardBorder}">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource FoundInfraTitle}" Style="{StaticResource H2}" />
+                                    <TextBlock Text="{DynamicResource FoundInfraHelp}" TextWrapping="Wrap" Style="{StaticResource MutedText}" Margin="0,0,0,6" />
+                                    <ListBox x:Name="FoundInfraList" Height="150" Margin="0,0,0,6" MouseDoubleClick="FoundInfraLogin_Click" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="{DynamicResource FoundInfraLogin}" Click="FoundInfraLogin_Click" />
+                                        <Button Content="{DynamicResource FoundInfraRescan}" Click="FoundInfraRescan_Click" />
+                                    </StackPanel>
+                                    <TextBlock Text="{DynamicResource SnmpCommunity}" Margin="0,8,0,0" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBox x:Name="SnmpBox" Width="160" Margin="0,2,6,0" />
+                                        <Button Content="{DynamicResource Save}" Click="SnmpSave_Click" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource CardBorder}">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource HaTitle}" Style="{StaticResource H2}" />
+                                    <TextBlock Text="{DynamicResource HaHelp}" TextWrapping="Wrap" Style="{StaticResource MutedText}" Margin="0,0,0,6" />
+                                    <TextBlock Text="{DynamicResource HaUrl}" />
+                                    <TextBox x:Name="HaUrlBox" Margin="0,2,0,6" />
+                                    <TextBlock Text="{DynamicResource HaToken}" />
+                                    <PasswordBox x:Name="HaTokenBox" Margin="0,2,0,2" />
+                                    <TextBlock x:Name="HaTokenState" Style="{StaticResource MutedText}" Margin="0,0,0,6" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="{DynamicResource TestConnection}" Click="HaTest_Click" />
+                                        <Button Content="{DynamicResource Save}" Style="{StaticResource PrimaryButton}" Click="HaSave_Click" />
+                                    </StackPanel>
+                                    <TextBlock x:Name="HaResult" TextWrapping="Wrap" Margin="0,6,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource CardBorder}">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource Profile}" Style="{StaticResource H2}" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="{DynamicResource NewProfile}" Click="NewProfile_Click" />
+                                        <Button Content="{DynamicResource ImportNames}" Click="ImportNames_Click" />
+                                        <Button Content="{DynamicResource ImportJson}" Click="ImportJson_Click" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>
