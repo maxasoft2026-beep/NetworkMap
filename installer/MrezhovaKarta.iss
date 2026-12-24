@@ -7,13 +7,15 @@
   #define MyAppVersion "0.0.0"
 #endif
 #define MyAppName "Мрежова карта"
+; видимото име е на езика, избран в инсталатора: Network Map / Мрежова карта ([CustomMessages])
+#define MyShownName "{cm:ShownName}"
 #define MyAppExe "MrezhovaKarta.exe"
 
 [Setup]
 AppId={{6E1A3B2C-6F2D-4A57-9D3E-8B1F5C2A7E40}
-AppName={#MyAppName}
+AppName={#MyShownName}
 AppVersion={#MyAppVersion}
-AppVerName={#MyAppName} {#MyAppVersion}
+AppVerName={#MyShownName} {#MyAppVersion}
 AppPublisher=MaxaSoft
 AppPublisherURL=https://maxasoft.app/
 AppSupportURL=mailto:maxasoft2026@gmail.com
@@ -21,8 +23,9 @@ AppContact=maxasoft2026@gmail.com
 AppCopyright=© 2026 MaxaSoft
 VersionInfoVersion={#MyAppVersion}
 VersionInfoCompany=MaxaSoft
+; НЕ се сменя: по това име програмата познава инсталатора при тихото обновяване (Updater.Product)
 VersionInfoProductName={#MyAppName}
-VersionInfoDescription={#MyAppName} — инсталатор
+VersionInfoDescription=Network Map Setup
 ; без администраторски права и без въпрос: инсталира се в %LOCALAPPDATA%\Programs\MrezhovaKarta
 ; („за всички потребители“ само от командния ред с /ALLUSERS — тогава Windows иска администраторски права)
 PrivilegesRequired=lowest
@@ -33,7 +36,7 @@ OutputDir=..\release
 OutputBaseFilename=MrezhovaKarta-Setup-{#MyAppVersion}
 SetupIconFile=..\src\MrezhovaKarta.App\Assets\app.ico
 UninstallDisplayIcon={app}\{#MyAppExe}
-UninstallDisplayName={#MyAppName} {#MyAppVersion}
+UninstallDisplayName={#MyShownName} {#MyAppVersion}
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
@@ -55,11 +58,20 @@ AppMutex=MrezhovaKarta.SingleInstance.v1
 Name: "en"; MessagesFile: "compiler:Default.isl"
 Name: "bg"; MessagesFile: "compiler:Languages\Bulgarian.isl"
 
+[CustomMessages]
+en.ShownName=Network Map
+bg.ShownName=Мрежова карта
+
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
 Source: "..\publish\{#MyAppExe}"; DestDir: "{app}"; Flags: ignoreversion
+
+[InstallDelete]
+; до 0.5.0 преките пътища бяха с българското име и при английския инсталатор
+Type: files; Name: "{autoprograms}\{#MyAppName}.lnk"; Languages: en
+Type: files; Name: "{autodesktop}\{#MyAppName}.lnk"; Languages: en; Tasks: desktopicon
 
 [UninstallDelete]
 ; свалените обновления и бележките за последната проверка
@@ -67,8 +79,8 @@ Type: filesandordirs; Name: "{app}\update"
 Type: files; Name: "{app}\language.txt"
 
 [Icons]
-Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExe}"
-Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExe}"; Tasks: desktopicon
+Name: "{autoprograms}\{#MyShownName}"; Filename: "{app}\{#MyAppExe}"
+Name: "{autodesktop}\{#MyShownName}"; Filename: "{app}\{#MyAppExe}"; Tasks: desktopicon
 
 [Code]
 // The program needs the .NET 10 Desktop Runtime (it is not bundled, to keep the download small).
@@ -106,4 +118,4 @@ begin
 end;
 
 [Run]
-Filename: "{app}\{#MyAppExe}"; Description: "{cm:LaunchProgram,{#MyAppName}}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExe}"; Description: "{cm:LaunchProgram,{#MyShownName}}"; Flags: nowait postinstall skipifsilent

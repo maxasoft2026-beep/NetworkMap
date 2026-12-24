@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using MrezhovaKarta.Core;
 
 namespace MrezhovaKarta.Tests;
 
@@ -23,6 +24,17 @@ public class LanguageTests
             .Select(x => $"{Path.GetFileName(x.f)}:{x.i + 1}: {x.l.Trim()}").ToList();
         Assert.True(bad.Count == 0, string.Join("\n", bad));
     }
+
+    [Theory]
+    [InlineData("en", false, "en")]
+    [InlineData("en", true, "en")] // 0.5.0: English installer, but Bulgarian on the second start
+    [InlineData("bg\r\n", false, "bg")]
+    [InlineData("bg", true, "bg")]
+    [InlineData(null, false, "en")]
+    [InlineData(null, true, "bg")]
+    [InlineData("xx", false, "en")]
+    public void Start_language_is_the_one_from_the_installer(string? installer, bool hasData, string expected) =>
+        Assert.Equal(expected, StartLanguage.Pick(installer, hasData));
 
     [Fact]
     public void Both_dictionaries_have_the_same_keys_and_places()

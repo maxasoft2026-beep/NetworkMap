@@ -34,16 +34,18 @@ public sealed class UiSettings
             if (File.Exists(FilePath)) return JsonSerializer.Deserialize<UiSettings>(File.ReadAllText(FilePath)) ?? new();
         }
         catch (JsonException) { }
-        return new() { Language = FirstLanguage() };
+        // saved at once: the next start must not have to guess the language again (0.5.0 went Bulgarian on the second start)
+        var first = new UiSettings { Language = FirstLanguage() };
+        try { first.Save(); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        return first;
     }
 
-    /// <summary>First start: the language chosen in the installer (language.txt next to the program), otherwise English.
-    /// Data from a version before 0.5.0, which always started in Bulgarian, stays in Bulgarian.</summary>
     private static string FirstLanguage()
     {
-        if (File.Exists(AppPaths.ProfilesFile)) return "bg";
-        try { return File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "language.txt")).Trim(); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return "en"; }
+        string? chosen = null;
+        try { chosen = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "language.txt")); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        return StartLanguage.Pick(chosen, File.Exists(AppPaths.ProfilesFile));
     }
 
     public void Save() => File.WriteAllText(FilePath, JsonSerializer.Serialize(this));
