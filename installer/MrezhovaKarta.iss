@@ -41,26 +41,25 @@ Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
 ShowLanguageDialog=yes
-LanguageDetectionMethod=none
+; езикът на Windows се избира сам; ако не е сред 21-те – английски
+LanguageDetectionMethod=uilanguage
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.17763
-CloseApplications=yes
+; работещата програма се затваря от [Code] (StopApp): първо учтиво, после принудително и само копието от нашата папка
+CloseApplications=no
+; Нов запис за махането: старият (до 0.5.1) пази проверка „програмата работи“, която спира тихото махане
+UninstallLogMode=overwrite
+; логото на MaxaSoft горе вдясно
+WizardSmallImageFile=maxasoft-logo-128.png
 ; подпис Certum (tools\sign.ps1) за инсталатора и деинсталатора – само с build-release.ps1 -Sign
 #ifdef Sign
 SignTool=maxasoft
 SignedUninstaller=yes
 #endif
-AppMutex=MrezhovaKarta.SingleInstance.v1
 
-[Languages]
-; English е пръв; избраният език става езикът на програмата при първото пускане (language.txt)
-Name: "en"; MessagesFile: "compiler:Default.isl"
-Name: "bg"; MessagesFile: "compiler:Languages\Bulgarian.isl"
-
-[CustomMessages]
-en.ShownName=Network Map
-bg.ShownName=Мрежова карта
+; езиците и текстовете: [Languages], [CustomMessages] и ShownNames
+#include "languages.iss"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
@@ -68,15 +67,16 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [Files]
 Source: "..\publish\{#MyAppExe}"; DestDir: "{app}"; Flags: ignoreversion
 
-[InstallDelete]
-; до 0.5.0 преките пътища бяха с българското име и при английския инсталатор
-Type: files; Name: "{autoprograms}\{#MyAppName}.lnk"; Languages: en
-Type: files; Name: "{autodesktop}\{#MyAppName}.lnk"; Languages: en; Tasks: desktopicon
-
 [UninstallDelete]
 ; свалените обновления и бележките за последната проверка
 Type: filesandordirs; Name: "{app}\update"
 Type: files; Name: "{app}\language.txt"
+; папката може да е създадена от по-стара версия (виж UninstallLogMode); маха се само ако е празна
+Type: dirifempty; Name: "{app}"
+; данните на демо режима и временните файлове на самата програма
+Type: filesandordirs; Name: "{%TEMP}\MrezhovaKarta-demo"
+Type: filesandordirs; Name: "{%TEMP}\.net\MrezhovaKarta"
+Type: dirifempty; Name: "{%TEMP}\.net"
 
 [Icons]
 Name: "{autoprograms}\{#MyShownName}"; Filename: "{app}\{#MyAppExe}"
@@ -92,10 +92,88 @@ begin
   if Result then FindClose(R);
 end;
 
+// The running copies from our folder. With Stop they are ended by force. Copies from other folders are not touched.
+function Running(const Stop: Boolean): Integer;
+var
+  Wmi, List, P: Variant;
+  I: Integer;
+begin
+  Result := 0;
+  try
+    Wmi := CreateOleObject('WbemScripting.SWbemLocator');
+    Wmi := Wmi.ConnectServer('.', 'root\cimv2');
+    List := Wmi.ExecQuery('SELECT * FROM Win32_Process WHERE Name = ''{#MyAppExe}''');
+    for I := 0 to List.Count - 1 do begin
+      P := List.ItemIndex(I);
+      if not VarIsNull(P.ExecutablePath) then
+        if CompareText(P.ExecutablePath, ExpandConstant('{app}\{#MyAppExe}')) = 0 then begin
+          Result := Result + 1;
+          if Stop then P.Terminate();
+        end;
+    end;
+  except
+    Log('Running: ' + GetExceptionMessage);
+  end;
+end;
+
+// First the program is asked to close (--exit, from 0.6.0); only if it does not, it is ended by force.
+procedure StopApp;
+var
+  Code, I: Integer;
+  V: Int64;
+begin
+  if Running(False) = 0 then Exit;
+  if GetPackedVersion(ExpandConstant('{app}\{#MyAppExe}'), V) and (ComparePackedVersion(V, PackVersionComponents(0, 6, 0, 0)) >= 0) then
+    for I := 0 to 19 do begin
+      if I mod 6 = 0 then Exec(ExpandConstant('{app}\{#MyAppExe}'), '--exit', '', SW_HIDE, ewWaitUntilTerminated, Code);
+      Sleep(500);
+      if Running(False) = 0 then Break;
+    end;
+  if Running(True) > 0 then Log('Stopped by force') else Log('Closed politely');
+  Sleep(500);
+end;
+
+// Shortcuts from an earlier installation in another language. Only those that open our program.
+procedure DropOldShortcuts(const Dir: String);
+var
+  Names, Name: String;
+  Shell, Folder, Link: Variant;
+  I: Integer;
+begin
+  Names := '{#ShownNames}';
+  try
+    // not WScript.Shell: it cannot open names in letters that are not of the language of Windows
+    Shell := CreateOleObject('Shell.Application');
+    Folder := Shell.NameSpace(Dir);
+    while Names <> '' do begin
+      I := Pos('|', Names);
+      Name := Copy(Names, 1, I - 1) + '.lnk';
+      Delete(Names, 1, I);
+      if FileExists(Dir + '\' + Name) then begin
+        Link := Folder.ParseName(Name).GetLink;
+        if CompareText(Link.Path, ExpandConstant('{app}\{#MyAppExe}')) = 0 then DeleteFile(Dir + '\' + Name);
+      end;
+    end;
+  except
+    Log('DropOldShortcuts: ' + GetExceptionMessage);
+  end;
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  Result := '';
+  StopApp;
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   F: String;
 begin
+  if CurStep = ssInstall then begin
+    DropOldShortcuts(ExpandConstant('{autoprograms}'));
+    if WizardIsTaskSelected('desktopicon') then DropOldShortcuts(ExpandConstant('{autodesktop}'));
+  end;
+  // The language chosen here becomes the language of the program at its first start.
   F := ExpandConstant('{app}\language.txt');
   if (CurStep = ssPostInstall) and not FileExists(F) then SaveStringToFile(F, ActiveLanguage, False);
 end;
@@ -103,18 +181,32 @@ end;
 function InitializeSetup: Boolean;
 var
   Code: Integer;
-  Msg: String;
 begin
   Result := True;
   if HasDesktopRuntime10 then Exit;
-  if ActiveLanguage = 'bg' then
-    Msg := 'За да работи „Мрежова карта“, на компютъра трябва да има .NET 10 Desktop Runtime (безплатен, от Microsoft).' + #13#10#13#10 +
-           'Да отворя ли официалната страница на Microsoft за изтегляне? Инсталирането на програмата продължава; пуснете я, след като инсталирате .NET 10 Desktop Runtime (x64).'
-  else
-    Msg := 'Network Map needs the .NET 10 Desktop Runtime (free, from Microsoft).' + #13#10#13#10 +
-           'Open the official Microsoft download page? The installation continues; start the program after installing the .NET 10 Desktop Runtime (x64).';
-  if SuppressibleMsgBox(Msg, mbConfirmation, MB_YESNO, IDNO) = IDYES then
+  if SuppressibleMsgBox(CustomMessage('NeedDotNet'), mbConfirmation, MB_YESNO, IDNO) = IDYES then
     ShellExec('open', 'https://dotnet.microsoft.com/download/dotnet/10.0', '', '', SW_SHOWNORMAL, ewNoWait, Code);
+end;
+
+// The data (devices, names, corrections, history) belong to the user: they stay unless the user agrees.
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  Run, Data: String;
+begin
+  if CurUninstallStep = usUninstall then begin
+    StopApp;
+    DropOldShortcuts(ExpandConstant('{autoprograms}'));
+    DropOldShortcuts(ExpandConstant('{autodesktop}'));
+  end;
+  if CurUninstallStep = usPostUninstall then begin
+    Run := '';
+    if RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'MrezhovaKarta', Run) and
+       (Pos(Lowercase(ExpandConstant('{app}\')), Lowercase(Run)) > 0) then
+      RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'MrezhovaKarta');
+    Data := ExpandConstant('{localappdata}\MrezhovaKarta');
+    if DirExists(Data) and (SuppressibleMsgBox(CustomMessage('RemoveData'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES) then
+      DelTree(Data, True, True, True);
+  end;
 end;
 
 [Run]

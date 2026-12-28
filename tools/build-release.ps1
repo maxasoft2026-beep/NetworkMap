@@ -1,9 +1,11 @@
 ﻿# Прави инсталатора на Мрежова карта в папка release\: тестове → publish → [подпис] → инсталатор.
 # -Sign: подписва програмата, деинсталатора и инсталатора със сертификата Certum Open Source
 #        (tools\sign.ps1; трябва SimplySign Desktop с вход).
+# -TestSign: пробен инсталатор, подписан със собствения сертификат CN=MaxaSoft (tools\sign-test.ps1) – не е за публикуване.
 # Старите папки publish\ и release\ не се трият автоматично – ако ги има, скриптът спира.
-param([switch]$Sign, [switch]$SkipTests)
+param([switch]$Sign, [switch]$TestSign, [switch]$SkipTests)
 $ErrorActionPreference = 'Stop'
+if ($Sign -and $TestSign) { throw "Само едно от -Sign и -TestSign." }
 $root = Split-Path $PSScriptRoot -Parent
 $ver = ([xml](Get-Content "$root\Directory.Build.props" -Encoding UTF8)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
 $pub = "$root\publish"
@@ -24,10 +26,11 @@ if (-not $SkipTests) {
 dotnet publish "$root\src\MrezhovaKarta.App" -c Release -o $pub -nologo -v q
 if ($LASTEXITCODE) { throw "publish не мина" }
 $signArgs = @()
-if ($Sign) {
-  & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$root\tools\sign.ps1" "$pub\MrezhovaKarta.exe"
+$signer = if ($Sign) { 'sign.ps1' } elseif ($TestSign) { 'sign-test.ps1' }
+if ($signer) {
+  & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$root\tools\$signer" "$pub\MrezhovaKarta.exe"
   if ($LASTEXITCODE) { throw "Подписът не мина" }
-  $signArgs = @('/DSign', "/Smaxasoft=powershell.exe -NoProfile -ExecutionPolicy Bypass -File `$q$root\tools\sign.ps1`$q `$f")
+  $signArgs = @('/DSign', "/Smaxasoft=powershell.exe -NoProfile -ExecutionPolicy Bypass -File `$q$root\tools\$signer`$q `$f")
 }
 New-Item -ItemType Directory -Force $rel | Out-Null
 & $iscc /Q "/DMyAppVersion=$ver" @signArgs "$root\installer\MrezhovaKarta.iss"

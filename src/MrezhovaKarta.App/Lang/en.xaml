@@ -4,7 +4,6 @@
     <s:String x:Key="AppTitle">Network Map</s:String>
     <s:String x:Key="ScanNow">Scan now</s:String>
     <s:String x:Key="Profile">Site:</s:String>
-    <s:String x:Key="LastScan">Last scan:</s:String>
 
     <s:String x:Key="TabDashboard">Dashboard</s:String>
     <s:String x:Key="TabConnected">How it's connected</s:String>
@@ -13,7 +12,6 @@
     <s:String x:Key="TabSettings">Settings</s:String>
 
     <s:String x:Key="StatOnline">Online</s:String>
-    <s:String x:Key="StatTotal">of all</s:String>
     <s:String x:Key="StatNewToday">New today</s:String>
     <s:String x:Key="StatGone">Gone</s:String>
     <s:String x:Key="StatWifi">Wi-Fi with known AP</s:String>
@@ -141,7 +139,6 @@
     <s:String x:Key="DonateHide">Hide</s:String>
     <s:String x:Key="DonateShow">Show the "Support the project" row on the dashboard</s:String>
 
-    <s:String x:Key="ComingSoon">This map arrives in the next version (stage 4: automatic topology discovery).</s:String>
 
     <s:String x:Key="SetGeneral">General</s:String>
     <s:String x:Key="SetInterval">Scan every (seconds)</s:String>
@@ -164,7 +161,6 @@
     <s:String x:Key="Save">Save</s:String>
     <s:String x:Key="Saved">Saved.</s:String>
     <s:String x:Key="Cancel">Cancel</s:String>
-    <s:String x:Key="Close">Close</s:String>
     <s:String x:Key="Add">Add</s:String>
     <s:String x:Key="Edit">Edit</s:String>
     <s:String x:Key="Delete">Delete</s:String>

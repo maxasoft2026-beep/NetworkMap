@@ -185,7 +185,8 @@ public static class TopologyBuilder
             var why = d.ApSource == ApSource.Exclusion
                 ? Tr.T("по изключване: онлайн Wi-Fi уред, който не е в таблицата на нито една четима точка", "by exclusion: an online Wi-Fi device that is not in the table of any readable access point")
                 : d.ApStale ? Tr.T($"точката не отговаря — данни от {d.ApSeen?.ToLocalTime():HH:mm}", $"the access point is not answering — data from {d.ApSeen?.ToLocalTime():HH:mm}")
-                : Tr.T($"в таблицата на точката{(d.SignalDbm is { } s ? $", сигнал {s} dBm" : "")}", $"in the table of the access point{(d.SignalDbm is { } s2 ? $", signal {s2} dBm" : "")}");
+                : d.SignalDbm is { } s ? Tr.T($"в таблицата на точката, сигнал {s} dBm", $"in the table of the access point, signal {s} dBm")
+                    : Tr.T("в таблицата на точката", "in the table of the access point");
             Place(node, w.Id, null, d.ApSource == ApSource.Exclusion || d.ApStale ? Confidence.Probable : Confidence.Confirmed, why);
             node.ViaWifi = true;
         }

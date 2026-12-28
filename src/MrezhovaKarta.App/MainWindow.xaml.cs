@@ -5,6 +5,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using MrezhovaKarta.Core;
@@ -43,6 +44,7 @@ public partial class MainWindow : Window
         _view.Filter = FilterRow;
         _view.SortDescriptions.Add(new SortDescription(nameof(DeviceRow.IpSort), ListSortDirection.Ascending));
         DevicesGrid.ItemsSource = _view;
+        FitColumns();
 
         _refresh.Tick += (_, _) => { if (_dirty) Refresh(); };
         _refresh.Start();
@@ -60,6 +62,38 @@ public partial class MainWindow : Window
         _byMac.Clear();
         _dirty = true;
         LoadSettings();
+    }
+
+    /// <summary>The widths of the short columns of "All devices", from the texts in the chosen language.</summary>
+    private void FitColumns()
+    {
+        double Text(string t, double size) => new FormattedText(t, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+            new Typeface(FontFamily, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal), size, Brushes.Black, 1).WidthIncludingTrailingWhitespace;
+        void Fit(DataGridColumn c, double least, string header, params string[] cells) =>
+            c.Width = Math.Ceiling(Math.Max(least, Math.Max(Text(Loc.T(header), FontSize) + 24, cells.Select(x => Text(x, FontSize) + 18).DefaultIfEmpty().Max())));
+
+        Fit(StatusColumn, 62, "ColStatus");
+        Fit(LinkColumn, 80, "ColLink", Loc.T("LinkWired") + "?", Loc.T("LinkWifi"), Loc.T("LinkVirtual"));
+        Fit(SsidColumn, 110, "ColSsid");
+        Fit(SignalColumn, 140, "ColSignal", [Loc.T("NoSignalData"), .. Enum.GetValues<SignalLevel>().Select(q => $"-88 dBm · {Loc.T(SignalQuality.LangKey(q))}")]);
+        Fit(SinceColumn, 90, "ColSince");
+        Fit(OutagesColumn, 80, "ColOutages");
+        ShareWidth();
+    }
+
+    /// <summary>The name, the vendor and the access point share the rest of the width.</summary>
+    private void ShareWidth()
+    {
+        var rest = DevicesGrid.ActualWidth - SystemParameters.VerticalScrollBarWidth - 4
+                   - DevicesGrid.Columns.Where(c => c != NameColumn && c != VendorColumn && c != ApColumn).Sum(c => c.Width.Value);
+        NameColumn.Width = Math.Max(150, Math.Floor(rest * 2 / 4.8));
+        VendorColumn.Width = Math.Max(90, Math.Floor(rest * 1.3 / 4.8));
+        ApColumn.Width = Math.Max(100, Math.Floor(rest * 1.5 / 4.8));
+    }
+
+    private void DevicesGrid_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (e.WidthChanged) ShareWidth();
     }
 
     private void RefreshTrees()
@@ -392,8 +426,8 @@ public partial class MainWindow : Window
         DnsBox.Text = eng.DnsServer ?? "";
         SubnetsBox.Text = eng.ExtraSubnets ?? "";
         NameRulesBox.Text = eng.Db.GetSetting("name_rules") ?? "";
-        LanguageBox.ItemsSource = Loc.Languages.Select(l => l.Name).ToList();
-        LanguageBox.SelectedIndex = Array.FindIndex(Loc.Languages, l => l.Code == Loc.Current);
+        LanguageBox.ItemsSource = Languages.All.Select(l => l.Name).ToList();
+        LanguageBox.SelectedIndex = Array.FindIndex(Languages.All, l => l.Code == Loc.Current);
         AutostartBox.IsChecked = UiSettings.Autostart;
         DonateShowBox.IsChecked = !App.Ui.HideDonate;
         AutoUpdateBox.IsChecked = App.Ui.AutoUpdate;
@@ -423,9 +457,10 @@ public partial class MainWindow : Window
         eng.ExtraSubnets = SubnetsBox.Text.Trim();
         eng.Db.SetSetting("name_rules", NameRulesBox.Text);
         NameRules.Load(NameRulesBox.Text);
-        if (LanguageBox.SelectedIndex >= 0 && Loc.Languages[LanguageBox.SelectedIndex].Code is var lang && lang != Loc.Current)
+        if (LanguageBox.SelectedIndex >= 0 && Languages.All[LanguageBox.SelectedIndex].Code is var lang && lang != Loc.Current)
         {
             Loc.Apply(lang);
+            FitColumns();
             App.Ui.Language = lang;
             App.Ui.Save();
             App.Current.RebuildTrayMenu();
@@ -557,7 +592,7 @@ public partial class MainWindow
         try
         {
             var r = Importer.ImportSetupJson(App.Engine, File.ReadAllText(dlg.FileName));
-            var msg = Tr.T($"Имена: {r.Names}\nРутери: {r.Routers}\nПланирани рестарти: {r.Restarts}\nПравила за известия: {r.Alerts}\nТопология: {(r.Topology ? "да" : "не")}", $"Names: {r.Names}\nRouters: {r.Routers}\nPlanned restarts: {r.Restarts}\nNotification rules: {r.Alerts}\nTopology: {(r.Topology ? "yes" : "no")}");
+            var msg = Tr.T($"Имена: {r.Names}\nРутери: {r.Routers}\nПланирани рестарти: {r.Restarts}\nПравила за известия: {r.Alerts}\nТопология: {(r.Topology ? Tr.T("да", "yes") : Tr.T("не", "no"))}", $"Names: {r.Names}\nRouters: {r.Routers}\nPlanned restarts: {r.Restarts}\nNotification rules: {r.Alerts}\nTopology: {(r.Topology ? Tr.T("да", "yes") : Tr.T("не", "no"))}");
             if (r.Notes.Count > 0) msg += "\n\n" + string.Join("\n", r.Notes);
             MessageBox.Show(msg, Loc.T("AppTitle"));
             LoadSettings();

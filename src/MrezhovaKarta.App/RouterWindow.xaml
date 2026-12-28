@@ -4,6 +4,11 @@
         Title="{DynamicResource Routers}" Style="{StaticResource AppWindow}" Width="560" SizeToContent="Height"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ResizeMode="NoResize">
     <StackPanel Margin="14">
+        <StackPanel.Resources>
+            <Style TargetType="TextBlock">
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+        </StackPanel.Resources>
         <TextBlock Text="{DynamicResource RouterKind}" />
         <ComboBox x:Name="KindBox" Width="200" HorizontalAlignment="Left" Margin="0,2,0,8" SelectionChanged="Kind_Changed" />
         <TextBlock x:Name="HelpText" TextWrapping="Wrap" Margin="0,0,0,10" Padding="8" Background="#EEF4FB" FontFamily="Consolas" FontSize="12" />
@@ -11,13 +16,13 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="12" />
-                <ColumnDefinition Width="140" />
+                <ColumnDefinition Width="190" />
             </Grid.ColumnDefinitions>
-            <StackPanel>
+            <StackPanel VerticalAlignment="Bottom">
                 <TextBlock Text="{DynamicResource RouterHost}" />
                 <TextBox x:Name="HostBox" Margin="0,2,0,8" />
             </StackPanel>
-            <StackPanel Grid.Column="2">
+            <StackPanel Grid.Column="2" VerticalAlignment="Bottom">
                 <TextBlock Text="{DynamicResource RouterPort}" />
                 <TextBox x:Name="PortBox" Margin="0,2,0,8" Text="0" />
             </StackPanel>
@@ -43,7 +48,7 @@
             <Button x:Name="TestButton" Content="{DynamicResource TestConnection}" Click="Test_Click" />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Content="{DynamicResource Save}" Style="{StaticResource PrimaryButton}" Click="Save_Click" IsDefault="True" />
-                <Button Content="{DynamicResource Cancel}" IsCancel="True" Margin="0" />
+                <Button Content="{DynamicResource Cancel}" IsCancel="True" Margin="0,2" />
             </StackPanel>
         </DockPanel>
     </StackPanel>

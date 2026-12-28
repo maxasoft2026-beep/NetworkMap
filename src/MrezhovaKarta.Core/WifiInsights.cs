@@ -76,7 +76,7 @@ public sealed class TimedRules
             var since = _wrongApSince.TryGetValue(r.Mac, out var t) ? t : _wrongApSince[r.Mac] = nowUtc;
             if (nowUtc - since >= TimeSpan.FromMinutes(r.Minutes) && _wrongAlerted.Add(r.Mac))
                 alerts.Add(new Alert(EventKind.ApChanged, r.Mac, Tr.T("Уред не е на очакваната точка", "Device is not on the expected access point"),
-                    Tr.T($"{Inventory.DisplayName(d!)} е на {apName(d!.ApHost) ?? "неизвестна точка"} вместо на {apName(r.Ap)} от {(int)(nowUtc - since).TotalMinutes} мин", $"{Inventory.DisplayName(d!)} has been on {apName(d!.ApHost) ?? "an unknown access point"} instead of {apName(r.Ap)} for {(int)(nowUtc - since).TotalMinutes} min")));
+                    Tr.T($"{Inventory.DisplayName(d!)} е на {apName(d!.ApHost) ?? Tr.T("неизвестна точка", "an unknown access point")} вместо на {apName(r.Ap)} от {(int)(nowUtc - since).TotalMinutes} мин", $"{Inventory.DisplayName(d!)} has been on {apName(d!.ApHost) ?? Tr.T("неизвестна точка", "an unknown access point")} instead of {apName(r.Ap)} for {(int)(nowUtc - since).TotalMinutes} min")));
         }
         return alerts;
     }

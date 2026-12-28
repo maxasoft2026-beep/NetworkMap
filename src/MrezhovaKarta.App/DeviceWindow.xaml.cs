@@ -1,4 +1,4 @@
-﻿using System.Text;
+﻿using System.Windows.Controls;
 using System.Windows;
 using MrezhovaKarta.Core;
 using MrezhovaKarta.Core.Models;
@@ -19,8 +19,20 @@ public partial class DeviceWindow : Window
 
         var eng = App.Engine;
         var outages = eng.Db.Outages(DateTime.UtcNow.AddDays(-7), d.Mac);
-        var sb = new StringBuilder();
-        void L(string k, object? v) { if (v is not null && v.ToString() != "") sb.AppendLine($"{k,-15} {v}"); }
+        // two columns: the first is as wide as its longest text in the language of the program
+        void L(string k, object? v)
+        {
+            if (v?.ToString() is not { Length: > 0 } text) return;
+            var row = Facts.RowDefinitions.Count;
+            Facts.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            var key = new TextBlock { Text = k, Margin = new Thickness(0, 1, 14, 1), Style = (Style)FindResource("MutedText"), TextWrapping = TextWrapping.NoWrap };
+            var value = new TextBlock { Text = text, Margin = new Thickness(0, 1, 0, 1), TextWrapping = TextWrapping.Wrap };
+            Grid.SetRow(key, row);
+            Grid.SetRow(value, row);
+            Grid.SetColumn(value, 1);
+            Facts.Children.Add(key);
+            Facts.Children.Add(value);
+        }
         L(Tr.T("Статус", "Status"), d.Online ? Tr.T("онлайн", "online") : Tr.T($"изчезнал от {d.LastSeen.ToLocalTime():dd.MM.yyyy HH:mm}", $"gone since {d.LastSeen.ToLocalTime():dd.MM.yyyy HH:mm}"));
         L("IP", d.Ip);
         L("MAC", d.Mac + (MacUtil.IsLocallyAdministered(d.Mac) ? Tr.T("  (случаен/локален)", "  (random/local)") : ""));
@@ -61,7 +73,6 @@ public partial class DeviceWindow : Window
         L(Tr.T("Първо видян", "First seen"), d.FirstSeen.ToLocalTime().ToString("dd.MM.yyyy HH:mm"));
         L(Tr.T("Пинг", "Ping"), d.LastRttMs is { } rtt ? $"{rtt:0} ms" : null);
         L(Tr.T("Прекъсв. 7 д", "Outages 7 d"), outages.Count);
-        Facts.Text = sb.ToString().TrimEnd();
 
         NameBox.Text = d.ManualName ?? "";
         LinkBox.ItemsSource = LinkOrder.Select(k => k == LinkKind.Unknown ? Loc.T("CardAuto") : DeviceRow.LinkLabel(k)).ToList();

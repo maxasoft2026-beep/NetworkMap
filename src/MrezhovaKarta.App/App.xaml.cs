@@ -12,7 +12,7 @@ public partial class App : Application
 {
     private const string InstanceName = "MrezhovaKarta.SingleInstance.v1";
     private Mutex? _mutex;
-    private EventWaitHandle? _showSignal;
+    private EventWaitHandle? _showSignal, _exitSignal;
     private WinForms.NotifyIcon? _tray;
     private MainWindow? _main;
     private readonly Dictionary<string, DateTime> _lastAlert = new(); // anti-spam: 1 alert / device / 30 min
@@ -45,6 +45,13 @@ public partial class App : Application
         if (updates && Updates.InstallingNow()) { Environment.Exit(0); return; }
 
         var inst = InstanceName + (dataDir is null ? "" : "." + new string(AppPaths.Root.Where(char.IsLetterOrDigit).TakeLast(60).ToArray()));
+        // --exit: ask the running program to close (the installer and the uninstaller use it) and never start.
+        if (e.Args.Contains("--exit"))
+        {
+            try { EventWaitHandle.OpenExisting(inst + ".exit").Set(); } catch { }
+            Environment.Exit(0);
+            return;
+        }
         _mutex = new Mutex(true, inst, out var first);
         if (!first)
         {
@@ -54,9 +61,11 @@ public partial class App : Application
             return;
         }
         _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, inst + ".show");
+        _exitSignal = new EventWaitHandle(false, EventResetMode.AutoReset, inst + ".exit");
         new Thread(() =>
         {
-            while (_showSignal.WaitOne()) Dispatcher.Invoke(ShowMain);
+            while (WaitHandle.WaitAny([_showSignal, _exitSignal]) == 0) Dispatcher.Invoke(ShowMain);
+            Dispatcher.Invoke(() => ExitApp(install: false));
         }) { IsBackground = true }.Start();
 
         DispatcherUnhandledException += (_, ex) =>
@@ -109,7 +118,7 @@ public partial class App : Application
         try
         {
             if (typeof(App).Assembly.GetName().Version is not { } v || v.ToString(3) != expected) return 2;
-            foreach (var l in Loc.Languages) { Loc.Apply(l.Code); if (Loc.T("AppTitle") == "AppTitle") return 1; }
+            foreach (var l in Languages.All) { Loc.Apply(l.Code); if (Loc.T("AppTitle") == "AppTitle") return 1; }
             foreach (var t in new[] { typeof(MainWindow), typeof(DeviceWindow), typeof(RouterWindow), typeof(Engine), typeof(MrezhovaKarta.Core.Net.Oui) })
                 System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(t.TypeHandle);
             using var c = new Microsoft.Data.Sqlite.SqliteConnection("Data Source=:memory:");
@@ -235,14 +244,15 @@ public partial class App : Application
         });
     }
 
-    public async void ExitApp(bool forUpdate = false)
+    /// <param name="install">false: only close, a ready update waits (closed by the installer or the uninstaller).</param>
+    public async void ExitApp(bool forUpdate = false, bool install = true)
     {
         if (_exiting) return;
         _exiting = true;
         if (_tray is not null) { _tray.Visible = false; _tray.Dispose(); }
         if (Engine is not null) await Engine.DisposeAsync();
         _mutex?.ReleaseMutex();
-        if (CanInstallUpdates && AppPaths.OverrideRoot is null && (forUpdate || Ui.AutoUpdate || Updates.AskedByHand)) Updates.ApplyOnExit(forUpdate)?.Dispose();
+        if (install && CanInstallUpdates && AppPaths.OverrideRoot is null && (forUpdate || Ui.AutoUpdate || Updates.AskedByHand)) Updates.ApplyOnExit(forUpdate)?.Dispose();
         Shutdown();
     }
 }

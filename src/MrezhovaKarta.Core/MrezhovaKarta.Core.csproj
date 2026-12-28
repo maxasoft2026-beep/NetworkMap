@@ -18,6 +18,7 @@
   <ItemGroup>
     <EmbeddedResource Include="..\..\data\manuf.gz" LogicalName="MrezhovaKarta.Core.manuf.gz" />
     <EmbeddedResource Include="Update\apply.ps1" LogicalName="apply.ps1" />
+    <EmbeddedResource Include="i18n\*.json" LogicalName="i18n.%(Filename).json" WithCulture="false" />
   </ItemGroup>
 
   <ItemGroup>

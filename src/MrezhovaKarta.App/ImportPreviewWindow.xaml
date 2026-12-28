@@ -9,7 +9,7 @@
             <TextBlock x:Name="CountText" VerticalAlignment="Center" Style="{StaticResource MutedText}" />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Content="{DynamicResource ImportApply}" Style="{StaticResource PrimaryButton}" Click="Apply_Click" IsDefault="True" />
-                <Button Content="{DynamicResource Cancel}" IsCancel="True" Margin="0" />
+                <Button Content="{DynamicResource Cancel}" IsCancel="True" Margin="0,2" />
             </StackPanel>
         </DockPanel>
         <DataGrid x:Name="Grid" IsReadOnly="False" CellEditEnding="Grid_CellEditEnding">
@@ -23,12 +23,12 @@
                 </Style>
             </DataGrid.RowStyle>
             <DataGrid.Columns>
-                <DataGridCheckBoxColumn Header="{DynamicResource ImportTake}" Binding="{Binding Take, UpdateSourceTrigger=PropertyChanged}" Width="60" />
+                <DataGridCheckBoxColumn Header="{DynamicResource ImportTake}" Binding="{Binding Take, UpdateSourceTrigger=PropertyChanged}" Width="Auto" MinWidth="60" />
                 <DataGridTextColumn Header="{DynamicResource ColName}" Binding="{Binding Name}" Width="2*" />
                 <DataGridTextColumn Header="{DynamicResource ColMac}" Binding="{Binding Mac}" IsReadOnly="True" Width="140" FontFamily="Consolas" />
-                <DataGridTextColumn Header="{DynamicResource ImportIpInFile}" Binding="{Binding Ip}" IsReadOnly="True" Width="105" />
+                <DataGridTextColumn Header="{DynamicResource ImportIpInFile}" Binding="{Binding Ip}" IsReadOnly="True" Width="Auto" MinWidth="105" />
                 <DataGridTextColumn Header="{DynamicResource ImportNow}" Binding="{Binding Now}" IsReadOnly="True" Width="1.4*" />
-                <DataGridTextColumn Header="{DynamicResource ImportSource}" Binding="{Binding Source}" IsReadOnly="True" Width="85" />
+                <DataGridTextColumn Header="{DynamicResource ImportSource}" Binding="{Binding Source}" IsReadOnly="True" Width="Auto" MinWidth="85" />
                 <DataGridTextColumn Header="" Binding="{Binding Hint}" IsReadOnly="True" Width="1.6*" />
             </DataGrid.Columns>
         </DataGrid>

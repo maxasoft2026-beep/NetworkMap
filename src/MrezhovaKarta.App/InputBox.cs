@@ -9,7 +9,7 @@ public static class InputBox
     {
         var box = new TextBox { Text = initial, Margin = new Thickness(0, 6, 0, 10), MinWidth = 280 };
         var ok = new Button { Content = Loc.T("Save"), IsDefault = true, Style = (Style)owner.FindResource("PrimaryButton") };
-        var cancel = new Button { Content = Loc.T("Cancel"), IsCancel = true, Margin = new Thickness(0) };
+        var cancel = new Button { Content = Loc.T("Cancel"), IsCancel = true, Margin = new Thickness(0, 2, 0, 2) };
         var w = new Window
         {
             Title = Loc.T("AppTitle"),
@@ -24,7 +24,7 @@ public static class InputBox
                 Margin = new Thickness(14),
                 Children =
                 {
-                    new TextBlock { Text = prompt },
+                    new TextBlock { Text = prompt, TextWrapping = TextWrapping.Wrap, MaxWidth = 480 },
                     box,
                     new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Children = { ok, cancel } },
                 },

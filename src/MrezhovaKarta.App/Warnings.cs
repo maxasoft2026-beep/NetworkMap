@@ -32,7 +32,7 @@ public static class Warnings
             var dup = r.Ssids!.Split(',').Select(Clean).Where(readableSsids.Contains).ToList();
             if (dup.Count > 0)
                 list.Add(new WarningItem(
-                    Tr.T($"{apName(r.Host)} също излъчва „{string.Join("“, „", dup)}“, но не участва в избора на най-добра точка — уреди може да се закачат за него вместо за по-близката точка. Помислете за отделно име на мрежата или черен списък.", $"{apName(r.Host)} also broadcasts \"{string.Join("\", \"", dup)}\" but is not considered when choosing the best access point — devices may connect to it instead of a closer one. Consider a separate network name or a block list."), false));
+                    Tr.T($"{apName(r.Host)} също излъчва „{string.Join(", ", dup)}“, но не участва в избора на най-добра точка — уреди може да се закачат за него вместо за по-близката точка. Помислете за отделно име на мрежата или черен списък.", $"{apName(r.Host)} also broadcasts \"{string.Join(", ", dup)}\" but is not considered when choosing the best access point — devices may connect to it instead of a closer one. Consider a separate network name or a block list."), false));
         }
 
         // ПОУКИ R5.3, R6.2, R6.3

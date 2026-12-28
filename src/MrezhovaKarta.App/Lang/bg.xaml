@@ -4,7 +4,6 @@
     <s:String x:Key="AppTitle">Мрежова карта</s:String>
     <s:String x:Key="ScanNow">Обходи сега</s:String>
     <s:String x:Key="Profile">Обект:</s:String>
-    <s:String x:Key="LastScan">Последно обхождане:</s:String>
 
     <s:String x:Key="TabDashboard">Табло</s:String>
     <s:String x:Key="TabConnected">Как е свързано</s:String>
@@ -13,7 +12,6 @@
     <s:String x:Key="TabSettings">Настройки</s:String>
 
     <s:String x:Key="StatOnline">Онлайн</s:String>
-    <s:String x:Key="StatTotal">от всички</s:String>
     <s:String x:Key="StatNewToday">Нови днес</s:String>
     <s:String x:Key="StatGone">Изчезнали</s:String>
     <s:String x:Key="StatWifi">Wi-Fi с известна точка</s:String>
@@ -141,7 +139,6 @@
     <s:String x:Key="DonateHide">Скрий</s:String>
     <s:String x:Key="DonateShow">Показвай реда „Подкрепи проекта“ на таблото</s:String>
 
-    <s:String x:Key="ComingSoon">Тази схема идва в следващата версия (етап 4: автоматично откриване на веригата).</s:String>
 
     <s:String x:Key="SetGeneral">Общи</s:String>
     <s:String x:Key="SetInterval">Обхождане на всеки (сек.)</s:String>
@@ -164,7 +161,6 @@
     <s:String x:Key="Save">Запиши</s:String>
     <s:String x:Key="Saved">Записано.</s:String>
     <s:String x:Key="Cancel">Отказ</s:String>
-    <s:String x:Key="Close">Затвори</s:String>
     <s:String x:Key="Add">Добави</s:String>
     <s:String x:Key="Edit">Промени</s:String>
     <s:String x:Key="Delete">Изтрий</s:String>

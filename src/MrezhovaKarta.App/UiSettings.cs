@@ -45,7 +45,7 @@ public sealed class UiSettings
         string? chosen = null;
         try { chosen = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "language.txt")); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-        return StartLanguage.Pick(chosen, File.Exists(AppPaths.ProfilesFile));
+        return StartLanguage.Pick(chosen, File.Exists(AppPaths.ProfilesFile), System.Globalization.CultureInfo.CurrentUICulture);
     }
 
     public void Save() => File.WriteAllText(FilePath, JsonSerializer.Serialize(this));

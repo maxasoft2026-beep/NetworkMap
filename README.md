@@ -10,7 +10,7 @@
 - **Wi-Fi details**: access point, network name and signal of each device (MikroTik, Asus and SNMP devices, with your own login).
 - **History and notifications**: new devices, outages, weak signal — in Windows and, if you set it up, by Telegram, e-mail or webhook.
 - **Names**: from the devices themselves, from Excel/CSV or from Home Assistant.
-- English and Bulgarian. Everything stays on your computer; passwords are encrypted with Windows (DPAPI).
+- In 21 languages: English, Bulgarian, German, French, Spanish, Italian, Portuguese (Portugal and Brazil), Dutch, Polish, Czech, Hungarian, Romanian, Russian, Greek, Turkish, Swedish, Japanese, Korean, Chinese (Simplified) and Indonesian. Everything stays on your computer; passwords are encrypted with Windows (DPAPI).
 - No telemetry, no ads. The program contacts maxasoft.app only to check for a new version (once a day, can be turned off; sends only the program name and version). Updates are installed only with a valid MaxaSoft signature. Telegram, e-mail, webhook and Home Assistant are used only if you set them up.
 
 Scan only networks you own or are allowed to check.
@@ -32,7 +32,7 @@ powershell -ExecutionPolicy Bypass -File tools\build-release.ps1 -Sign  # signed
 ## License
 MIT — see [LICENSE](LICENSE). `data/manuf.gz` (MAC address vendors) is the list published by the [Wireshark](https://www.wireshark.org/) project from the IEEE registry; it is not covered by the MIT license.
 
-Published by **MaxaSoft** · author Ognyan Zdravkov.
+Published by **MaxaSoft**.
 
 ---
 
